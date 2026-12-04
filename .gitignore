@@ -1,0 +1,48 @@
+# Visual Studio cache and per-user settings
+.vs/
+*.vcxproj.user
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build output
+Debug/
+Release/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+*.fec5411d/
+*.tlog
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.ipch
+*.iobj
+*.ipdb
+*.exp
+*.lib
+*.exe
+*.log
+*.lastbuildstate
+*.recipe
+
+# IntelliSense databases
+*.VC.db
+*.VC.opendb
+*.sdf
+*.opensdf
+
+# VS Code
+.vscode/
+
+# Submission archives
+*.zip
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
