@@ -15,7 +15,11 @@
     <ClCompile Include="..\..\Utilities\ShaderManager.cpp" />
     <ClCompile Include="Source\MainCode.cpp" />
     <ClCompile Include="Source\Objects\Desk.cpp" />
+    <ClCompile Include="Source\Objects\Keyboard.cpp" />
     <ClCompile Include="Source\Objects\Macropad.cpp" />
+    <ClCompile Include="Source\Objects\Monitor.cpp" />
+    <ClCompile Include="Source\Objects\Mouse.cpp" />
+    <ClCompile Include="Source\Objects\Mousepad.cpp" />
     <ClCompile Include="Source\Objects\Room.cpp" />
     <ClCompile Include="Source\Objects\Tower.cpp" />
     <ClCompile Include="Source\SceneManager.cpp" />
@@ -23,7 +27,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Objects\Desk.h" />
+    <ClInclude Include="Source\Objects\Keyboard.h" />
     <ClInclude Include="Source\Objects\Macropad.h" />
+    <ClInclude Include="Source\Objects\Monitor.h" />
+    <ClInclude Include="Source\Objects\Mousepad.h" />
+    <ClInclude Include="Source\Objects\Mouse.h" />
     <ClInclude Include="Source\Objects\Room.h" />
     <ClInclude Include="Source\Objects\Tower.h" />
     <ClInclude Include="Source\SceneManager.h" />

@@ -13,15 +13,14 @@
 
 namespace
 {
-    // textures and colors
-    const char *DESK_TEXTURE = "desk-wood";
+    // colors
     const glm::vec3 LEG_COLOR(40.0f, 40.0f, 40.0f);
 
     // constant for objects that aren't rotated
     const glm::vec3 NO_ROTATION(0.0f, 0.0f, 0.0f);
 
     // desktop
-    const float TOP_THICKNESS = 1.0f;
+    const float TOP_THICKNESS = 2.0f;
     const glm::vec3 TOP_SCALE(40.0f, TOP_THICKNESS, 20.0f);
     const glm::vec3 TOP_POSITION(0.0f, Desk::TOP_Y - TOP_THICKNESS / 2.0f, 4.0f);
 
@@ -56,6 +55,7 @@ void Desk::DrawTop(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetTransformations(TOP_SCALE, NO_ROTATION, TOP_POSITION);
     scene.SetShaderTexture(DESK_TEXTURE);
+    scene.SetShaderMaterial(SHINY_WOOD_MATERIAL);
     scene.SetTextureUVScale(2.5f, 1.25f);
     meshes.DrawBoxMesh();
 }
@@ -63,6 +63,7 @@ void Desk::DrawTop(SceneManager &scene, ShapeMeshes &meshes) const
 void Desk::DrawLegs(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetShaderColor(LEG_COLOR);
+    scene.SetShaderMaterial(MATTE_METAL_MATERIAL);
 
     for (int i = 0; i < LEG_COUNT; i++)
     {

@@ -39,6 +39,11 @@ namespace
 	// the following variable is false when orthographic projection
 	// is off and true when it is on
 	bool bOrthographicProjection = false;
+
+	// true when scene lighting is on, toggled with the L key
+	bool bLightingOn = true;
+	// true while L is held down, so a longer key press doesn't flick the lights on and off
+	bool bLightKeyHeld = false;
 }
 
 /***********************************************************
@@ -144,6 +149,7 @@ void ViewManager::PrintControls() const
 			  << "Scroll down |  move slower\n"
 			  << "P           |  perspective view\n"
 			  << "O           |  orthographic view\n"
+			  << "L           |  toggle lighting\n"
 			  << "Esc         |  quit\n"
 			  << "***********************************\n"
 			  << std::endl;
@@ -267,6 +273,15 @@ void ViewManager::ProcessKeyboardEvents()
 		g_pCamera->Yaw = -90.0f;
 		g_pCamera->Pitch = -26.6f;
 	}
+
+	// toggle scene lighting on/off, once per key press
+	bool bLightKeyDown = glfwGetKey(m_pWindow, GLFW_KEY_L) == GLFW_PRESS;
+	if (bLightKeyDown && !bLightKeyHeld)
+	{
+		bLightingOn = !bLightingOn;
+		m_pShaderManager->setBoolValue("bUseLighting", bLightingOn);
+	}
+	bLightKeyHeld = bLightKeyDown;
 }
 
 /***********************************************************

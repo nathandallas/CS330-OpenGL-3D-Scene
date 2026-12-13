@@ -15,9 +15,34 @@
 #include "Objects/Desk.h"
 #include "Objects/Macropad.h"
 #include "Objects/Tower.h"
+#include "Objects/Keyboard.h"
+#include "Objects/Mousepad.h"
+#include "Objects/Mouse.h"
+#include "Objects/Monitor.h"
 
 #include <string>
 #include <vector>
+
+// texture tags
+const char *const DESK_TEXTURE = "desk-wood";
+const char *const FLOOR_TEXTURE = "floor-wood";
+const char *const WALL_TEXTURE = "wall-plaster";
+const char *const TOWER_TEXTURE = "tower-metal";
+const char *const PANEL_TEXTURE = "tower-panel-metal";
+const char *const STICKER_TEXTURE = "tower-sticker";
+const char *const GRID_TEXTURE = "tower-grid";
+const char *const PENNANT_TEXTURE = "wall-pennant";
+const char *const WALLPAPER_TEXTURE = "monitor-wallpaper";
+
+// material tags
+const char *const WOOD_MATERIAL = "wood";
+const char *const SHINY_WOOD_MATERIAL = "shiny-wood";
+const char *const PLASTER_MATERIAL = "plaster";
+const char *const MARBLE_VINYL_MATERIAL = "marble-vinyl";
+const char *const MATTE_METAL_MATERIAL = "matte-metal";
+const char *const MATTE_PLASTIC_MATERIAL = "matte-plastic";
+const char *const FABRIC_MATERIAL = "fabric";
+const char *const GLASS_MATERIAL = "glass";
 
 /***********************************************************
  *  SceneManager
@@ -36,16 +61,16 @@ public:
 	struct TEXTURE_INFO
 	{
 		std::string tag;
-		uint32_t ID;
+		uint32_t ID = 0;
 	};
 
 	struct OBJECT_MATERIAL
 	{
-		float ambientStrength;
-		glm::vec3 ambientColor;
-		glm::vec3 diffuseColor;
-		glm::vec3 specularColor;
-		float shininess;
+		float ambientStrength = 0.0f;
+		glm::vec3 ambientColor = glm::vec3(0.0f);
+		glm::vec3 diffuseColor = glm::vec3(0.0f);
+		glm::vec3 specularColor = glm::vec3(0.0f);
+		float shininess = 1.0f;
 		std::string tag;
 	};
 
@@ -54,10 +79,8 @@ private:
 	ShaderManager *m_pShaderManager;
 	// pointer to basic shapes object
 	ShapeMeshes *m_basicMeshes;
-	// total number of loaded textures
+	// total number of loaded textures - is used in 6 functions, could not remove from header
 	int m_loadedTextures;
-	// total number of textures attempted to load
-	int m_attemptedTextures;
 	// loaded textures info
 	TEXTURE_INFO m_textureIDs[16];
 	// defined object materials
@@ -66,8 +89,12 @@ private:
 	// scene objects
 	Room m_room;
 	Desk m_desk;
-	Macropad m_macropad{ glm::vec3(-13.0f, Desk::TOP_Y, 0.0f) };	// left side of the desk
-	Tower m_tower{ glm::vec3(16.5f, Desk::TOP_Y, 0.4f) };	// right side of the desk
+	Macropad m_macropad{glm::vec3(-13.0f, Desk::TOP_Y, 0.0f)};						// left side of the desk
+	Tower m_tower{glm::vec3(16.5f, Desk::TOP_Y, 0.4f)};								// right side of the desk
+	Mousepad m_mousepad{glm::vec3(0.0f, Desk::TOP_Y, 8.0f)};						// front center of the desk
+	Keyboard m_keyboard{glm::vec3(-3.0f, Desk::TOP_Y + Mousepad::THICKNESS, 6.0f)}; // on the mousepad, left of center
+	Mouse m_mouse{glm::vec3(4.0f, Desk::TOP_Y + Mousepad::THICKNESS, 6.0f)};		// on the mousepad, right of center
+	Monitor m_monitor{glm::vec3(0.0f, Desk::TOP_Y, -2.0f)};							// back center of the desk
 
 	// load texture images and convert to OpenGL texture data
 	bool CreateGLTexture(const char *filename, std::string tag);
@@ -83,10 +110,6 @@ private:
 
 	// load scene textures
 	void LoadSceneTextures();
-
-	// set the object material into the shader
-	void SetShaderMaterial(
-		std::string materialTag);
 
 public:
 	// set the transformation values
@@ -119,6 +142,11 @@ public:
 	void SetTextureUVScale(
 		float u, float v);
 
+	// set the object material into the shader
+	// moved to public so each object can apply its own material
+	void SetShaderMaterial(
+		std::string materialTag);
+
 	// override: RGB as a single vector, alpha defaults to 1.0
 	void SetShaderColor(
 		glm::vec3 rgbColorValue,
@@ -128,4 +156,9 @@ public:
 	// customize for their own 3D scene
 	void PrepareScene();
 	void RenderScene();
+
+	// pre-set light sources for 3D scene
+	void SetupSceneLights();
+	// pre-define the object materials for lighting
+	void DefineObjectMaterials();
 };

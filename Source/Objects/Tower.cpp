@@ -13,11 +13,7 @@
 
 namespace
 {
-    // textures and colors
-    const char *TOWER_TEXTURE = "tower-metal";
-    const char *PANEL_TEXTURE = "tower-panel-metal";
-    const char *STICKER_TEXTURE = "tower-sticker";
-    const char *GRID_TEXTURE = "tower-grid";
+    // colors
     const glm::vec3 FOOT_COLOR(95.0f, 95.0f, 97.0f);
 
     // constant for no rotation
@@ -78,6 +74,7 @@ void Tower::DrawBody(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetTransformations(BODY_SCALE, NO_ROTATION, m_origin + BODY_OFFSET);
     scene.SetShaderTexture(TOWER_TEXTURE);
+    scene.SetShaderMaterial(MARBLE_VINYL_MATERIAL);
     scene.SetTextureUVScale(2.0f, 2.0f);
     meshes.DrawBoxMesh();
 }
@@ -86,6 +83,7 @@ void Tower::DrawTopPanel(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetTransformations(PANEL_SCALE, NO_ROTATION, m_origin + PANEL_OFFSET);
     scene.SetShaderTexture(PANEL_TEXTURE);
+    scene.SetShaderMaterial(MATTE_METAL_MATERIAL);
     scene.SetTextureUVScale(0.25f, 0.55f);
     meshes.DrawBoxMesh();
 }
@@ -93,6 +91,7 @@ void Tower::DrawTopPanel(SceneManager &scene, ShapeMeshes &meshes) const
 void Tower::DrawFeet(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetShaderColor(FOOT_COLOR);
+    scene.SetShaderMaterial(MATTE_METAL_MATERIAL);
 
     for (int i = 0; i < FOOT_COUNT; i++)
     {
@@ -105,6 +104,7 @@ void Tower::DrawSticker(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetTransformations(STICKER_SCALE, STICKER_ROTATION_DEGREES, m_origin + STICKER_OFFSET);
     scene.SetShaderTexture(STICKER_TEXTURE);
+    scene.SetShaderMaterial(MARBLE_VINYL_MATERIAL);
     scene.SetTextureUVScale(1.0f, 1.0f);
     meshes.DrawPlaneMesh();
 }
@@ -112,6 +112,7 @@ void Tower::DrawSticker(SceneManager &scene, ShapeMeshes &meshes) const
 void Tower::DrawGrids(SceneManager &scene, ShapeMeshes &meshes) const
 {
     scene.SetShaderTexture(GRID_TEXTURE);
+    scene.SetShaderMaterial(MATTE_METAL_MATERIAL);
     scene.SetTextureUVScale(1.0f, 1.0f);
 
     scene.SetTransformations(GRID_SCALE, LEFT_GRID_ROTATION_DEGREES, m_origin + LEFT_GRID_OFFSET);

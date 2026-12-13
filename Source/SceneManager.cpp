@@ -9,10 +9,13 @@
 // STUDENT NAME: Nathaniel Challender
 //
 // Texture Credits:
-// Created using Wood092, WoodFloor004, Bricks059, Metal011, and Metal046A
+// Created using Wood092, WoodFloor004, Plaster002, Metal011, and Metal046A
 // from ambientCG.com, licensed under the Creative Commons CC0 1.0 Universal License.
 // Some textures were color adjusted by me in Photoshop.
-// The circle grids and sticker on the PC Tower were drawn by me.
+// The wall pennant as well as the circle grids and sticker on the PC Tower
+// were drawn by me.
+// The SNHU Logo and name on the pennant and computer wallpaper are registered
+// trademarks of Southern New Hampshire University.
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "SceneManager.h"
@@ -37,7 +40,7 @@ namespace
 }
 
 /***********************************************************
- *  SceneManager()https://www.youtube.com/watch?v=dXkACZVl-gM
+ *  SceneManager()
  *
  *  The constructor for the class
  ***********************************************************/
@@ -46,7 +49,6 @@ SceneManager::SceneManager(ShaderManager *pShaderManager)
 	m_pShaderManager = pShaderManager;
 	m_basicMeshes = new ShapeMeshes();
 	m_loadedTextures = 0;
-	m_attemptedTextures = 0;
 }
 
 /***********************************************************
@@ -71,9 +73,6 @@ SceneManager::~SceneManager()
  ***********************************************************/
 bool SceneManager::CreateGLTexture(const char *filename, std::string tag)
 {
-	// tracking number of texture loading attempts for logging
-	m_attemptedTextures++;
-
 	int width = 0;
 	int height = 0;
 	int colorChannels = 0;
@@ -174,6 +173,7 @@ void SceneManager::DestroyGLTextures()
 		// m_loadedTextures to 0 so they are not reused.
 		glDeleteTextures(1, &m_textureIDs[i].ID);
 	}
+	m_loadedTextures = 0; // free all loaded textures
 }
 
 /***********************************************************
@@ -241,7 +241,7 @@ bool SceneManager::FindMaterial(std::string tag, OBJECT_MATERIAL &material)
 		return (false);
 	}
 
-	int index = 0;
+	size_t index = 0;
 	bool bFound = false;
 	while ((index < m_objectMaterials.size()) && (bFound == false))
 	{
@@ -260,7 +260,7 @@ bool SceneManager::FindMaterial(std::string tag, OBJECT_MATERIAL &material)
 		}
 	}
 
-	return (true);
+	return (bFound);
 }
 
 /***********************************************************
@@ -428,23 +428,144 @@ void SceneManager::SetShaderMaterial(
  ***********************************************************/
 void SceneManager::LoadSceneTextures()
 {
+	// texture file paths and tags
+	const char *const textures[][2] = {
+		{"Textures/Wood092_1K-PNG_Color.png", DESK_TEXTURE},
+		{"Textures/WoodFloor004_1K-PNG_Color-lighter.png", FLOOR_TEXTURE},
+		{"Textures/Plaster002_1K-PNG_Color.png", WALL_TEXTURE},
+		{"Textures/Metal011_1K-PNG_Color.png", TOWER_TEXTURE},
+		{"Textures/Metal046A_1K-PNG_Color.png", PANEL_TEXTURE},
+		{"Textures/sticker.png", STICKER_TEXTURE},
+		{"Textures/grid.png", GRID_TEXTURE},
+		{"Textures/pennant.png", PENNANT_TEXTURE},
+		{"Textures/wallpaper.png", WALLPAPER_TEXTURE}};
+
 	// header for texture log
 	std::cout << "\n********* TEXTURES *********\n";
 
-	CreateGLTexture("Textures/Wood092_1K-PNG_Color.png", "desk-wood");
-	CreateGLTexture("Textures/WoodFloor004_1K-PNG_Color-lighter.png", "floor-wood");
-	CreateGLTexture("Textures/Bricks059_1K-PNG_Color.png", "wall-brick");
-	CreateGLTexture("Textures/Metal011_1K-PNG_Color.png", "tower-metal");
-	CreateGLTexture("Textures/Metal046A_1K-PNG_Color.png", "tower-panel-metal");
-	CreateGLTexture("Textures/sticker.png", "tower-sticker");
-	CreateGLTexture("Textures/grid.png", "tower-grid");
+	int attemptedTextures = 0;
+	for (const auto &texture : textures)
+	{
+		CreateGLTexture(texture[0], texture[1]);
+		attemptedTextures++;
+	}
 
 	BindGLTextures();
 
 	// footer for texture log enumerating number of successfully loaded textures
-	std::cout << m_loadedTextures << "/" << m_attemptedTextures << " textures loaded. "
+	std::cout << m_loadedTextures << "/" << attemptedTextures << " textures loaded. "
 			  << m_loadedTextures << " of 16 slots used.\n"
 			  << std::endl;
+}
+/***********************************************************
+ *  DefineObjectMaterials()
+ *
+ *  This method is used for configuring the various material
+ *  settings for all of the objects within the 3D scene.
+ ***********************************************************/
+void SceneManager::DefineObjectMaterials()
+{
+	/*** STUDENTS - add the code BELOW for defining object materials. ***/
+	/*** There is no limit to the number of object materials that can ***/
+	/*** be defined. Refer to the code in the OpenGL Sample for help  ***/
+
+	// soft, warm ambient base light
+	const glm::vec3 WARM_AMBIENT(1.0f, 0.82f, 0.65f);
+	const float AMBIENT_STRENGTH = 0.3f;
+
+	auto addMaterial = [&](std::string tag, glm::vec3 diffuse, glm::vec3 specular, float shininess)
+	{
+		OBJECT_MATERIAL material;
+		material.ambientColor = WARM_AMBIENT;
+		material.ambientStrength = AMBIENT_STRENGTH;
+		material.diffuseColor = diffuse;
+		material.specularColor = specular;
+		material.shininess = shininess;
+		material.tag = tag;
+		m_objectMaterials.push_back(material);
+	};
+
+	// wood floor: very soft with broad reflection
+	addMaterial(WOOD_MATERIAL, glm::vec3(0.9f), glm::vec3(0.25f, 0.22f, 0.2f), 16.0f);
+	// shiny wood desktop: slightly glossy reflecting glow of the led lights
+	addMaterial(SHINY_WOOD_MATERIAL, glm::vec3(0.9f), glm::vec3(0.8f, 0.7f, 0.55f), 64.0f);
+	// plaster wall: fully matte with no highlights
+	addMaterial(PLASTER_MATERIAL, glm::vec3(0.85f), glm::vec3(0.0f), 1.0f);
+	// marble vinyl wrap on the PC tower: lightly reflective with highlight
+	addMaterial(MARBLE_VINYL_MATERIAL, glm::vec3(0.9f), glm::vec3(0.7f), 64.0f);
+	// desk legs, tower feet and grids: matte metal with barely any highlight
+	addMaterial(MATTE_METAL_MATERIAL, glm::vec3(0.8f), glm::vec3(0.15f), 8.0f);
+	// keyboard, macropad and mouse: matte plastic with no highlights
+	addMaterial(MATTE_PLASTIC_MATERIAL, glm::vec3(0.9f), glm::vec3(0.0f), 1.0f);
+	// mousepad and pennant: soft matte fabric with no highlights
+	addMaterial(FABRIC_MATERIAL, glm::vec3(0.8f), glm::vec3(0.0f), 1.0f);
+	// monitor screen: low diffuse with glassy highlight
+	addMaterial(GLASS_MATERIAL, glm::vec3(0.3f), glm::vec3(1.0f), 128.0f);
+	// brighter white ambient light to brighten the monitor screen
+	m_objectMaterials.back().ambientColor = glm::vec3(1.0f);
+	m_objectMaterials.back().ambientStrength = 0.9f;
+}
+
+/***********************************************************
+ *  SetupSceneLights()
+ *
+ *  This method is called to add and configure the light
+ *  sources for the 3D scene.  There are up to 4 light sources.
+ ***********************************************************/
+void SceneManager::SetupSceneLights()
+{
+	// this line of code is NEEDED for telling the shaders to render
+	// the 3D scene with custom lighting, if no light sources have
+	// been added then the display window will be black - to use the
+	// default OpenGL lighting then comment out the following line
+	m_pShaderManager->setBoolValue(g_UseLightingName, true);
+
+	/*** STUDENTS - add the code BELOW for setting up light sources ***/
+	/*** Up to 12 light sources can be defined. Refer to the code    ***/
+	/*** in the OpenGL Sample for help                              ***/
+
+	// light positions and colors
+	const glm::vec3 DAYLIGHT_POSITION(-50.0f, 40.0f, 40.0f);
+	const glm::vec3 MACROPAD_BACKLIGHT_POSITION(-11.5f, 2.63f, 1.52f);
+	const glm::vec3 MONITOR_GLOW_POSITION(0.0f, 9.0f, 4.0f);
+	const float LED_STRIP_Y = -2.0f;
+	const float LED_STRIP_Z = -3.5f;
+	const float LED_RANGE = 40.0f; // how far the light spreads from LEDs
+	const glm::vec3 LED_ORANGE(1.8f, 0.7f, 0.12f);
+	const glm::vec3 NO_AMBIENT(0.0f);
+
+	auto setLight = [this](int i, glm::vec3 position, glm::vec3 ambient,
+						   glm::vec3 color, float specularIntensity, float range)
+	{
+		std::string light = "lightSources[" + std::to_string(i) + "].";
+		m_pShaderManager->setVec3Value(light + "position", position);
+		m_pShaderManager->setVec3Value(light + "ambientColor", ambient);
+		m_pShaderManager->setVec3Value(light + "diffuseColor", color);
+		m_pShaderManager->setVec3Value(light + "specularColor", color);
+		m_pShaderManager->setFloatValue(light + "specularIntensity", specularIntensity);
+		m_pShaderManager->setFloatValue(light + "range", range);
+	};
+
+	// light 0: neutral daylight, coming from the upper left
+	setLight(0, DAYLIGHT_POSITION, glm::vec3(0.04f),
+			 glm::vec3(0.45f, 0.45f, 0.43f), 0.4f, 0.0f);
+
+	// light 1: purple macropad backlight
+	setLight(1, MACROPAD_BACKLIGHT_POSITION, NO_AMBIENT,
+			 glm::vec3(0.9f, 0.45f, 1.5f), 0.0f, 6.5f);
+
+	// lights 2-5: orange LED strip behind the desk creating a soft orange glow
+	setLight(2, glm::vec3(-15.0f, LED_STRIP_Y, LED_STRIP_Z), NO_AMBIENT, LED_ORANGE, 0.0f, LED_RANGE);
+	setLight(3, glm::vec3(-5.0f, LED_STRIP_Y, LED_STRIP_Z), NO_AMBIENT, LED_ORANGE, 0.0f, LED_RANGE);
+	setLight(4, glm::vec3(5.0f, LED_STRIP_Y, LED_STRIP_Z), NO_AMBIENT, LED_ORANGE, 0.0f, LED_RANGE);
+	setLight(5, glm::vec3(15.0f, LED_STRIP_Y, LED_STRIP_Z), NO_AMBIENT, LED_ORANGE, 0.0f, LED_RANGE);
+
+	// light 6: monitor backlight
+	setLight(6, MONITOR_GLOW_POSITION, NO_AMBIENT,
+			 glm::vec3(0.5f, 0.65f, 1.0f), 0.5f, 20.0f);
+
+	// how many light slots are in use
+	m_pShaderManager->setIntValue("numLights", 7);
 }
 
 /***********************************************************
@@ -458,6 +579,10 @@ void SceneManager::PrepareScene()
 {
 	// load the scene textures
 	LoadSceneTextures();
+	// define the materials for objects in the scene
+	DefineObjectMaterials();
+	// add and define the light sources for the scene
+	SetupSceneLights();
 
 	// only one instance of a particular mesh needs to be
 	// loaded in memory no matter how many times it is drawn
@@ -467,6 +592,8 @@ void SceneManager::PrepareScene()
 	m_basicMeshes->LoadBoxMesh();
 	m_basicMeshes->LoadPrismMesh();
 	m_basicMeshes->LoadTaperedCylinderMesh();
+	m_basicMeshes->LoadSphereMesh();
+	m_basicMeshes->LoadCylinderMesh();
 }
 
 /***********************************************************
@@ -480,5 +607,9 @@ void SceneManager::RenderScene()
 	m_room.Draw(*this, *m_basicMeshes);
 	m_desk.Draw(*this, *m_basicMeshes);
 	m_macropad.Draw(*this, *m_basicMeshes);
+	m_mousepad.Draw(*this, *m_basicMeshes);
+	m_keyboard.Draw(*this, *m_basicMeshes);
 	m_tower.Draw(*this, *m_basicMeshes);
+	m_mouse.Draw(*this, *m_basicMeshes);
+	m_monitor.Draw(*this, *m_basicMeshes);
 }

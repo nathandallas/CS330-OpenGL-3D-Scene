@@ -1,7 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Room.h
 // ============
-// Creates the floor (currently acting as a desk) and back wall of the room scene
+// Creates the floor and back wall of the room scene
 // 
 // Author: Nathaniel Challender | SNHU CS 330 Fall 2026
 ///////////////////////////////////////////////////////////////////////////////
@@ -25,4 +25,5 @@ public:
 private:
 	void DrawFloor(SceneManager& scene, ShapeMeshes& meshes) const;
 	void DrawWall(SceneManager& scene, ShapeMeshes& meshes) const;
+	void DrawPennant(SceneManager& scene, ShapeMeshes& meshes) const;
 };
